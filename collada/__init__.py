@@ -508,7 +508,11 @@ class Collada(object):
                 library_loc = i + 1
 
         for arr, name in libraries:
-            node = self.xmlnode.find(self.tag(name))
+            node, *others = self.xmlnode.findall(self.tag(name)) or [None]
+            # Objects of all libraries of one type are in a single list, so
+            # they are saved to the first library.
+            for other in others:
+                self.xmlnode.getroot().remove(other)
             if node is None:
                 if len(arr) == 0:
                     continue
@@ -523,7 +527,7 @@ class Collada(object):
                 if o.xmlnode not in node:
                     node.append(o.xmlnode)
             xmlnodes = [o.xmlnode for o in arr]
-            for n in node:
+            for n in list(node):
                 if n not in xmlnodes:
                     node.remove(n)
 
