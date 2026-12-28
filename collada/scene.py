@@ -647,7 +647,7 @@ class GeometryNode(SceneNode):
             if m.xmlnode not in matparent:
                 matparent.append(m.xmlnode)
         xmlnodes = [m.xmlnode for m in self.materials]
-        for n in matparent:
+        for n in list(matparent):
             if n not in xmlnodes:
                 matparent.remove(n)
 
@@ -1073,7 +1073,7 @@ class Scene(DaeObject):
             if node.xmlnode not in self.xmlnode:
                 self.xmlnode.append(node.xmlnode)
         xmlnodes = [n.xmlnode for n in self.nodes]
-        for node in self.xmlnode:
+        for node in list(self.xmlnode):
             if node not in xmlnodes:
                 self.xmlnode.remove(node)
 
