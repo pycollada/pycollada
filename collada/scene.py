@@ -70,6 +70,10 @@ class SceneNode(DaeObject):
 def makeRotationMatrix(x, y, z, angle):
     """Build and return a transform 4x4 matrix to rotate `angle` radians
     around (`x`,`y`,`z`) axis."""
+    # The formula below only gives a rotation for an axis of length 1.
+    length = numpy.sqrt(x * x + y * y + z * z)
+    if length > 0:
+        x, y, z = x / length, y / length, z / length
     c = numpy.cos(angle)
     s = numpy.sin(angle)
     t = (1 - c)
