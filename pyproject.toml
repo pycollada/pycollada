@@ -1,18 +1,20 @@
 [build-system]
 build-backend = "setuptools.build_meta"
 requires = [
-    "setuptools >= 61",
+    "setuptools >= 77",
 ]
 
 [project]
 name = "pycollada"
-version = "0.9.3"
+dynamic = ["version"]
 description = "python library for reading and writing collada documents"
 readme = {file = "README.markdown", content-type = "text/markdown"}
 authors = [
     {name = "Jeff Terrace and contributors", email = "jterrace@gmail.com"},
 ]
-license = {text = "BSD"}
+license = "BSD-3-Clause"
+license-files = ["COPYING"]
+requires-python = ">=3.11"
 dependencies = [
     "python-dateutil",
     "numpy",
@@ -28,6 +30,9 @@ Homepage = "http://pycollada.readthedocs.org/"
 [tool.setuptools]
 platforms = ["any"]
 include-package-data = false
+
+[tool.setuptools.dynamic]
+version = {attr = "collada.__version__"}
 
 [tool.setuptools.packages]
 find = {namespaces = false}
