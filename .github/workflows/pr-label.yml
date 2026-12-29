@@ -1,0 +1,29 @@
+# Requires each pull request to have exactly one changelog label, which decides
+# the section of docs/changelog.rst that it is listed in.
+
+name: PR label
+
+on:
+  pull_request:
+    branches:
+     - master
+    types: [opened, reopened, synchronize, labeled, unlabeled]
+
+permissions: {}
+
+jobs:
+  changelog-label:
+    name: Changelog label
+    runs-on: ubuntu-latest
+    steps:
+    - name: Check for exactly one changelog label
+      env:
+        LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+      run: |
+        allowed='["breaking", "feature-request", "bug", "skip-changelog"]'
+        count=$(jq -n --argjson labels "$LABELS" --argjson allowed "$allowed" \
+          '[$labels[] | select(IN($allowed[]))] | length')
+        if [ "$count" -ne 1 ]; then
+          echo "::error::Found $count changelog labels, need exactly one of: breaking, feature-request, bug, skip-changelog. A maintainer will add it, no action is needed from the author."
+          exit 1
+        fi
