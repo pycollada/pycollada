@@ -126,6 +126,26 @@ class TestIteration(unittest.TestCase):
         self.assertEqual(list(tris[0].normal_indices), [0, 1, 2])
         self.assertEqual(tris[0].texcoord_indices, [])
 
+    def test_polygon_triangles_keep_integer_indices(self):
+        mesh = collada.Collada()
+        vertices = collada.source.FloatSource(
+            'v', numpy.array([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0.]), ('X', 'Y', 'Z'))
+        normals = collada.source.FloatSource('n', numpy.array([0, 0, 1.]), ('X', 'Y', 'Z'))
+        uvs = collada.source.FloatSource('t', numpy.array([0, 0, 1, 0, 1, 1, 0, 1.]), ('S', 'T'))
+        geometry = collada.geometry.Geometry(mesh, 'g', 'g', [vertices, normals, uvs])
+        inputs = collada.source.InputList()
+        inputs.addInput(0, 'VERTEX', '#v')
+        inputs.addInput(1, 'NORMAL', '#n')
+        inputs.addInput(2, 'TEXCOORD', '#t')
+        polylist = geometry.createPolylist(
+            numpy.array([0, 0, 0, 1, 0, 1, 2, 0, 2, 3, 0, 3]), [4], inputs, 'm')
+
+        second = list(polylist[0].triangles())[1]
+
+        numpy.testing.assert_array_equal(vertices.data[second.indices], second.vertices)
+        numpy.testing.assert_array_equal(normals.data[second.normal_indices], second.normals)
+        numpy.testing.assert_array_equal(uvs.data[second.texcoord_indices[0]], second.texcoords[0])
+
 
 if __name__ == '__main__':
     unittest.main()
