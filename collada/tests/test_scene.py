@@ -95,6 +95,22 @@ class TestScene(unittest.TestCase):
         self.assertAlmostEqual(loaded_rotate.z, 0.3)
         self.assertAlmostEqual(loaded_rotate.angle, 90)
 
+    def test_scene_rotate_axis_length(self):
+        # 90 degrees around z, with an axis that isn't a unit vector
+        expected = [[0, -1, 0, 0], [1, 0, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
+        rotate = collada.scene.RotateTransform.load(self.dummy, fromstring('<rotate>0 0 2 90</rotate>'))
+        numpy.testing.assert_allclose(rotate.matrix, expected, atol=1e-6)
+
+        # the axis is kept as written, and saving gives the same matrix
+        rotate.save()
+        numpy.testing.assert_allclose(rotate.matrix, expected, atol=1e-6)
+        self.assertEqual([float(v) for v in rotate.xmlnode.text.split()], [0, 0, 2, 90])
+
+        # a slanted axis must turn points without stretching them
+        matrix = collada.scene.RotateTransform(1, 1, 0, 60).matrix[:3, :3]
+        numpy.testing.assert_allclose(numpy.dot(matrix, matrix.T), numpy.identity(3), atol=1e-6)
+        numpy.testing.assert_allclose(numpy.dot(matrix, [1, 1, 0]), [1, 1, 0], atol=1e-6)
+
     def test_scene_scale_node(self):
         scale = collada.scene.ScaleTransform(0.1, 0.2, 0.3)
         self.assertAlmostEqual(scale.x, 0.1)
