@@ -49,6 +49,27 @@ class TestGeometry(unittest.TestCase):
                         numpy.testing.assert_allclose(triangles.textangentset[0], expected_tangents[faces.ravel()], atol=1e-6)
                         numpy.testing.assert_allclose(triangles.texbinormalset[0], expected_binormals[faces.ravel()], atol=1e-6)
 
+    def test_tangents_ignore_triangles_with_degenerate_uvs(self):
+        vertex_source = collada.source.FloatSource(
+            "vertices", numpy.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0]], dtype=numpy.float32), ('X', 'Y', 'Z'))
+        normal_source = collada.source.FloatSource("normals", numpy.array([0, 0, 1], dtype=numpy.float32), ('X', 'Y', 'Z'))
+        uv_source = collada.source.FloatSource("uv", numpy.array([[0, 0], [1, 0], [0, 1]], dtype=numpy.float32), ('S', 'T'))
+        geometry = collada.geometry.Geometry(self.dummy, "geometry", "geometry", [vertex_source, normal_source, uv_source])
+        inputs = collada.source.InputList()
+        inputs.addInput(0, 'VERTEX', '#vertices')
+        inputs.addInput(1, 'NORMAL', '#normals')
+        inputs.addInput(2, 'TEXCOORD', '#uv', set='0')
+        # The second triangle has the same texture coordinate at all corners.
+        indices = numpy.array([0, 0, 0, 1, 0, 1, 2, 0, 2,
+                               0, 0, 0, 2, 0, 0, 3, 0, 0])
+        triangles = geometry.createTriangleSet(indices, inputs, None)
+
+        triangles.generateTexTangentsAndBinormals()
+
+        # Vertices 0 and 2 keep the directions of the first triangle; vertex 3 has none.
+        numpy.testing.assert_allclose(triangles.textangentset[0], [[1, 0, 0]] * 5 + [[0, 0, 0]])
+        numpy.testing.assert_allclose(triangles.texbinormalset[0], [[0, 1, 0]] * 5 + [[0, 0, 0]])
+
     def test_empty_geometry_saving(self):
         floatsource = collada.source.FloatSource("myfloatsource", numpy.array([0.1, 0.2, 0.3]), ('X', 'Y', 'Z'))
         geometry = collada.geometry.Geometry(self.dummy, "geometry0", "mygeometry", {"myfloatsource": floatsource})

@@ -282,7 +282,10 @@ class TriangleSet(primitive.Primitive):
         t1 = uvs[:, 1, 1] - uvs[:, 0, 1]
         t2 = uvs[:, 2, 1] - uvs[:, 1, 1]
 
-        r = 1.0 / (s1 * t2 - s2 * t1)
+        # A triangle whose texture coordinates have no area defines no direction,
+        # so it must not add anything to the vertices it shares with others.
+        det = s1 * t2 - s2 * t1
+        r = numpy.divide(1.0, det, out=numpy.zeros_like(det), where=det != 0)
 
         sdirx = (t2 * x1 - t1 * x2) * r
         sdiry = (t2 * y1 - t1 * y2) * r
