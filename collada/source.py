@@ -21,6 +21,8 @@ from collada.common import DaeIncompleteError, DaeMalformedError, DaeUnsupported
 _FLOAT_TYPE_SIZES = {
     'float': 1, 'float2': 2, 'float3': 3, 'float4': 4,
     'float2x2': 4, 'float3x3': 9, 'float4x4': 16,
+    # Not a COLLADA value type, but some exporters write it for vertex colors.
+    'double': 1,
 }
 
 
@@ -226,10 +228,12 @@ class FloatSource(Source):
             raise DaeIncompleteError('No accessor info in source node')
 
         try:
-            count = int(accessor.get('count'))
+            count = accessor.get('count')
+            count = None if count is None else int(count)
             offset = int(accessor.get('offset', '0'))
-            stride = int(accessor.get('stride', '1'))
-        except (TypeError, ValueError):
+            stride = accessor.get('stride')
+            stride = None if stride is None else int(stride)
+        except ValueError:
             raise DaeMalformedError('Invalid float source accessor dimensions')
 
         components = []
@@ -245,7 +249,12 @@ class FloatSource(Source):
             width += size
         if not components:
             raise DaeUnsupportedError('Float source accessor has no named parameters')
-        if count < 0 or offset < 0 or stride < 0 or (count and stride < width):
+        # Be lenient about missing attributes: assume packed values that fill the array.
+        if stride is None:
+            stride = width
+        if count is None and offset >= 0 and stride >= width:
+            count = max(0, (data.size - offset - width) // stride + 1)
+        if count is None or count < 0 or offset < 0 or stride < 0 or (count and stride < width):
             raise DaeMalformedError('Invalid float source accessor dimensions')
         if count and offset + (count - 1) * stride + width > data.size:
             raise DaeMalformedError('Float source accessor exceeds array length')
