@@ -13,7 +13,7 @@ from collada.xmlutil import etree
 
 def load_source(values, params, **attributes):
     attributes.setdefault('count', '2')
-    attrs = ' '.join('%s="%s"' % item for item in attributes.items())
+    attrs = ' '.join('%s="%s"' % item for item in attributes.items() if item[1] is not None)
     xml = ('<source xmlns="http://www.collada.org/2005/11/COLLADASchema" id="values">'
            '<float_array id="array" count="%s">%s</float_array>'
            '<technique_common><accessor source="#array" %s>%s</accessor>'
@@ -72,6 +72,36 @@ def test_default_stride_and_offset():
     numpy.testing.assert_array_equal(source.data, [[1], [2]])
 
 
+@pytest.mark.parametrize('values,attributes', [
+    ([0, 1, 2, 3, 4, 5], {}),
+    ([99, 0, 1, 2, 3, 4, 5], {'offset': '1'}),
+    ([0, 1, 2, 3, 4, 5], {'count': None}),
+    ([0, 1, 2, 3, 4, 5], {'count': None, 'stride': '3'}),
+    ([99, 0, 1, 2, 3, 4, 5], {'count': None, 'offset': '1', 'stride': '3'}),
+    ([0, 1, 2, 99, 3, 4, 5, 99], {'count': None, 'stride': '4'}),
+    ([0, 1, 2, 99, 3, 4, 5], {'count': None, 'stride': '4'}),
+])
+def test_missing_count_or_stride(values, attributes):
+    source = load_source(values, XYZ, **attributes)
+    numpy.testing.assert_array_equal(source.data, [[0, 1, 2], [3, 4, 5]])
+
+
+def test_missing_count_with_empty_array():
+    source = load_source([], XYZ, count=None)
+    assert source.data.shape == (0, 3)
+
+
+def test_missing_stride_with_matrix_parameter():
+    source = load_source(list(range(32)), '<param name="TRANSFORM" type="float4x4"/>')
+    numpy.testing.assert_array_equal(source.data.reshape(-1), numpy.arange(32))
+
+
+def test_double_parameters_load_as_floats():
+    source = load_source([0, 1, 2, 3, 4, 5], XYZ.replace('float', 'double'), stride='3')
+    numpy.testing.assert_array_equal(source.data, [[0, 1, 2], [3, 4, 5]])
+    assert source.data.dtype == numpy.float32
+
+
 @pytest.mark.parametrize('count,stride', [('0', '0'), ('0', '3')])
 def test_empty_accessor(count, stride):
     source = load_source([], XYZ, count=count, stride=stride)
@@ -97,6 +127,9 @@ def test_matrix_source_compatibility(offset):
     {'stride': '2'},
     {'stride': 'bad'},
     {'count': '3', 'stride': '3'},
+    {'count': None, 'stride': '0'},
+    {'count': None, 'stride': '2'},
+    {'count': None, 'offset': '-1'},
 ])
 def test_invalid_accessor_is_a_dae_error(attributes):
     with pytest.raises(DaeMalformedError):
@@ -130,13 +163,13 @@ def test_full_scene_accessor_round_trip():
 
 @pytest.mark.parametrize('param_type,size', [
     ('float', 1), ('float2', 2), ('float3', 3), ('float4', 4),
-    ('float2x2', 4), ('float3x3', 9), ('float4x4', 16),
+    ('float2x2', 4), ('float3x3', 9), ('float4x4', 16), ('double', 1),
 ])
 def test_float_type_size_lookup(param_type, size):
     assert collada.source.get_float_type_size(param_type) == size
 
 
-@pytest.mark.parametrize('param_type', ['int', 'double', 'float1', 'float2x3', 'float5', '', 'FLOAT'])
+@pytest.mark.parametrize('param_type', ['int', 'float1', 'float2x3', 'float5', '', 'FLOAT'])
 def test_float_type_size_rejects_unsupported_types(param_type):
     with pytest.raises(collada.common.DaeUnsupportedError):
         collada.source.get_float_type_size(param_type)
