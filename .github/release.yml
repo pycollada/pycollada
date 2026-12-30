@@ -1,0 +1,19 @@
+# Groups pull requests by label in the release notes that GitHub generates.
+
+changelog:
+  exclude:
+    labels:
+     - skip-changelog
+  categories:
+    - title: Backwards Compatibility Notes
+      labels:
+       - breaking
+    - title: New Features
+      labels:
+       - feature-request
+    - title: Bug Fixes
+      labels:
+       - bug
+    - title: Other Changes
+      labels:
+       - "*"

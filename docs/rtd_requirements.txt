@@ -1,4 +1,4 @@
 mock
 python-dateutil>=2.2
 numpy
-myst-parser
+myst-parser[linkify]
