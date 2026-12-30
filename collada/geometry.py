@@ -317,16 +317,19 @@ class Geometry(DaeObject):
         self.xmlnode.set('id', self.id)
         self.xmlnode.set('name', self.name)
 
+        extra_tag = tag('extra')
+        extra_index = next((i for i, child in enumerate(meshnode) if child.tag == extra_tag), len(meshnode))
         for prim in self.primitives:
             if isinstance(prim, triangleset.TriangleSet) and prim.xmlnode.tag != tag('triangles'):
                 prim._recreateXmlNode()
             if prim.xmlnode not in meshnode:
-                meshnode.append(prim.xmlnode)
+                meshnode.insert(extra_index, prim.xmlnode)
+                extra_index += 1
 
         deletenodes = []
         primnodes = [prim.xmlnode for prim in self.primitives]
         for child in meshnode:
-            if child.tag != tag('vertices') and child.tag != tag('source') and child not in primnodes:
+            if child.tag not in (tag('vertices'), tag('source'), extra_tag) and child not in primnodes:
                 deletenodes.append(child)
         for d in deletenodes:
             meshnode.remove(d)
