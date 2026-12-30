@@ -1,5 +1,5 @@
 # Requires each pull request to have exactly one changelog label, which decides
-# the section of docs/changelog.rst that it is listed in.
+# the section of docs/changelog.md that it is listed in.
 
 name: PR label
 

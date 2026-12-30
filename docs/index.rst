@@ -19,7 +19,7 @@ Tutorial
     loading.rst
     structure.rst
     creating.rst
-    changelog.rst
+    changelog.md
 
 Reference
 ---------
