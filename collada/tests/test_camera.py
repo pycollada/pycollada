@@ -1,6 +1,6 @@
 import collada
 import unittest
-from collada.common import DaeMalformedError
+from collada.common import DaeIncompleteError, DaeMalformedError
 from collada.xmlutil import etree
 
 fromstring = etree.fromstring
@@ -11,6 +11,17 @@ class TestCamera(unittest.TestCase):
 
     def setUp(self):
         self.dummy = collada.Collada(validate_output=True)
+
+    def test_missing_clipping_plane(self):
+        for camera in (collada.camera.PerspectiveCamera("cam", 1, 100, yfov=45),
+                       collada.camera.OrthographicCamera("cam", 1, 100, ymag=2)):
+            for plane in ('znear', 'zfar'):
+                with self.subTest(camera=type(camera).__name__, plane=plane):
+                    node = fromstring(tostring(camera.xmlnode))
+                    projection = node.find(self.dummy.tag('optics')).find(self.dummy.tag('technique_common'))[0]
+                    projection.remove(projection.find(self.dummy.tag(plane)))
+                    with self.assertRaises(DaeIncompleteError):
+                        collada.camera.Camera.load(self.dummy, {}, node)
 
     def test_perspective_camera_xfov_yfov_aspect_ratio(self):
         # test invalid xfov,yfov,aspect_ratio combinations

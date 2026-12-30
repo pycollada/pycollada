@@ -161,6 +161,8 @@ class PerspectiveCamera(Camera):
         aspect_ratio = persnode.find(collada.tag('aspect_ratio'))
         znearnode = persnode.find(collada.tag('znear'))
         zfarnode = persnode.find(collada.tag('zfar'))
+        if znearnode is None or zfarnode is None:
+            raise DaeIncompleteError('Perspective camera requires both znear and zfar')
         id = node.get('id', '')
 
         try:
@@ -312,6 +314,8 @@ class OrthographicCamera(Camera):
         aspect_ratio = orthonode.find(collada.tag('aspect_ratio'))
         znearnode = orthonode.find(collada.tag('znear'))
         zfarnode = orthonode.find(collada.tag('zfar'))
+        if znearnode is None or zfarnode is None:
+            raise DaeIncompleteError('Orthographic camera requires both znear and zfar')
         id = node.get('id', '')
 
         try:
