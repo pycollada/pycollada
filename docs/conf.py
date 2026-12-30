@@ -33,6 +33,10 @@ extensions = ['myst_parser',
               'sphinx.ext.graphviz',
               'sphinx.ext.inheritance_diagram']
 
+# Make full URLs in Markdown clickable, but not names like setup.py.
+myst_enable_extensions = ['linkify']
+myst_linkify_fuzzy_links = False
+
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ['_templates']
 

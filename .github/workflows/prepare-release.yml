@@ -1,0 +1,46 @@
+# Opens a pull request that sets the version and adds its changelog section.
+
+name: Prepare release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: New version, such as 0.10.0
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: master
+    - name: Update version and changelog
+      env:
+        GH_TOKEN: ${{ github.token }}
+        VERSION: ${{ inputs.version }}
+      run: |
+        sed -i "s/^__version__ = .*/__version__ = \"$VERSION\"/" collada/__init__.py
+
+        gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
+          -f tag_name="v$VERSION" -f target_commitish=master --jq .body > notes.md
+        # Use the version as the heading, and nest the contributors under it.
+        sed -i "/^<!--/d; s/^## What's Changed/## $VERSION ($(date +%F))/; s/^## New/### New/" notes.md
+        sed -i "1r notes.md" docs/changelog.md
+    - name: Open pull request
+      env:
+        GH_TOKEN: ${{ github.token }}
+        VERSION: ${{ inputs.version }}
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git switch -c "release-$VERSION"
+        git commit -am "Release $VERSION"
+        git push origin "release-$VERSION"
+        gh pr create --base master --head "release-$VERSION" --title "Release $VERSION" \
+          --body "Edit the changelog as needed before merging. Add the skip-changelog label."
