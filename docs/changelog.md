@@ -291,34 +291,3 @@
 * Texture support using PIL
 * Scene support for geometry, material and camera instances
 * Transforms (matrix, rotate, scale, translate)
-
-# Releasing
-
-1. Generate log:
-
-   ```sh
-   git log $(git describe --tags --abbrev=0)..HEAD --pretty=format:"* %s"
-   ```
-
-   Add this to docs/changelog.md.
-
-2. Update `collada/__init__.py` to new version.
-
-3. Commit changes.
-
-4. Tag version:
-
-   ```sh
-   git tag v0.x HEAD
-   git push origin master
-   git push --tags
-   ```
-
-5. Create and publish release at <https://github.com/pycollada/pycollada/releases>.
-
-6. Build source distribution:
-
-   ```sh
-   python -m build
-   twine upload dist/* -u __token__
-   ```
