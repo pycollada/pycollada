@@ -18,7 +18,7 @@ file is not what is expected.
 
 """
 
-__version__ = "0.9.3"
+__version__ = "0.10.0"
 
 import io
 import os.path
