@@ -1,0 +1,61 @@
+# Publishes to PyPI and creates the GitHub release when a new version is merged.
+
+name: Release
+
+on:
+  push:
+    branches:
+     - master
+    paths:
+     - collada/__init__.py
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      new: ${{ steps.check.outputs.new }}
+    steps:
+    - uses: actions/checkout@v4
+    - name: Check for a version without a tag
+      id: check
+      run: |
+        version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' collada/__init__.py)
+        if [ -z "$(git ls-remote origin "refs/tags/v$version")" ]; then
+          echo "new=$version" >> "$GITHUB_OUTPUT"
+        fi
+  test:
+    needs: version
+    if: needs.version.outputs.new
+    uses: ./.github/workflows/python-package.yml
+  publish:
+    needs: [version, test]
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: write  # create the tag and release
+      id-token: write  # authenticate to PyPI
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.x"
+    - name: Build
+      run: |
+        pip install build
+        python -m build
+    - name: Publish to PyPI
+      uses: pypa/gh-action-pypi-publish@release/v1
+      with:
+        # allows a rerun if creating the GitHub release fails
+        skip-existing: true
+    - name: Create GitHub release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        VERSION: ${{ needs.version.outputs.new }}
+      run: |
+        # The notes are the newest section of the changelog, without its heading.
+        awk '/^## / {n++; next} n == 1' docs/changelog.md > notes.md
+        gh release create "v$VERSION" --title "v$VERSION" --notes-file notes.md --target "$GITHUB_SHA"
