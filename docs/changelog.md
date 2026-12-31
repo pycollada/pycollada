@@ -1,5 +1,51 @@
 # pycollada Changelog
 
+## 0.10.0 (2026-12-31)
+### Backwards Compatibility Notes
+* Build look-at transforms as camera poses by @civilwarinfrance in https://github.com/pycollada/pycollada/pull/168
+* Transform bound normals with the inverse transpose by @civilwarinfrance in https://github.com/pycollada/pycollada/pull/173
+* Keep IndexedList mutations and named lookups consistent by @civilwarinfrance in https://github.com/pycollada/pycollada/pull/178
+* Drop Python 3.10, add 3.15, and reduce macOS CI jobs by @jterrace in https://github.com/pycollada/pycollada/pull/187
+### New Features
+* Load COLLADA line strips as individual segments by @civilwarinfrance in https://github.com/pycollada/pycollada/pull/172
+### Bug Fixes
+* Change numpy array.shape assignments to array = reshape() invocations by @smburdick in https://github.com/pycollada/pycollada/pull/163
+* fix: replace deprecated NumPy shape assignments by @tomatotomata in https://github.com/pycollada/pycollada/pull/164
+* Raise DaeMalformedError instead of TypeError on an <input> with no offset by @Erfouni in https://github.com/pycollada/pycollada/pull/165
+* Skip XML comments inside <node> and raise the passed error in handleError by @zzoraemon043 in https://github.com/pycollada/pycollada/pull/166
+* Accumulate all face normals at shared vertices by @civilwarinfrance in https://github.com/pycollada/pycollada/pull/167
+* Handle missing material references through the parsing error policy by @civilwarinfrance in https://github.com/pycollada/pycollada/pull/169
+* Accumulate all tangent contributions at shared vertices by @civilwarinfrance in https://github.com/pycollada/pycollada/pull/170
+* Save bump maps through the FCOLLADA extension by @civilwarinfrance in https://github.com/pycollada/pycollada/pull/171
+* Preserve edited scene node order when saving by @civilwarinfrance in https://github.com/pycollada/pycollada/pull/175
+* Decode relative image URI paths in file loaders by @civilwarinfrance in https://github.com/pycollada/pycollada/pull/176
+* Expand bilevel textures before exposing pixel arrays by @civilwarinfrance in https://github.com/pycollada/pycollada/pull/177
+* Persist edited static transform parameters when saving scenes by @civilwarinfrance in https://github.com/pycollada/pycollada/pull/180
+* Honor float source accessor layouts by @civilwarinfrance in https://github.com/pycollada/pycollada/pull/174
+* Save edited asset contributor metadata in schema order by @civilwarinfrance in https://github.com/pycollada/pycollada/pull/179
+* Preserve camera metadata when saving projection edits by @civilwarinfrance in https://github.com/pycollada/pycollada/pull/181
+* Save added and cleared sampler filters by @civilwarinfrance in https://github.com/pycollada/pycollada/pull/182
+* Persist edits to material texture maps by @civilwarinfrance in https://github.com/pycollada/pycollada/pull/183
+* Keep edited light parameters in schema order by @civilwarinfrance in https://github.com/pycollada/pycollada/pull/184
+* Remove deleted objects completely when saving by @grumpyboomer in https://github.com/pycollada/pycollada/pull/185
+* Keep integer indices in Polygon.triangles() by @grumpyboomer in https://github.com/pycollada/pycollada/pull/186
+* Keep tangents finite when a triangle has degenerate UVs by @grumpyboomer in https://github.com/pycollada/pycollada/pull/188
+* Normalize the axis of rotate transforms by @SupremusMA in https://github.com/pycollada/pycollada/pull/190
+* Report missing camera clipping planes as DaeIncompleteError by @SupremusMA in https://github.com/pycollada/pycollada/pull/193
+* Preserve mesh extension data when saving geometry by @SatyaA27 in https://github.com/pycollada/pycollada/pull/194
+
+### New Contributors
+* @smburdick made their first contribution in https://github.com/pycollada/pycollada/pull/163
+* @tomatotomata made their first contribution in https://github.com/pycollada/pycollada/pull/164
+* @Erfouni made their first contribution in https://github.com/pycollada/pycollada/pull/165
+* @zzoraemon043 made their first contribution in https://github.com/pycollada/pycollada/pull/166
+* @civilwarinfrance made their first contribution in https://github.com/pycollada/pycollada/pull/167
+* @grumpyboomer made their first contribution in https://github.com/pycollada/pycollada/pull/185
+* @SupremusMA made their first contribution in https://github.com/pycollada/pycollada/pull/190
+* @SatyaA27 made their first contribution in https://github.com/pycollada/pycollada/pull/194
+
+**Full Changelog**: https://github.com/pycollada/pycollada/compare/v0.9.3...v0.10.0
+
 ## 0.9.3 (2026-01-24)
 
 ### Backwards Compatibility Notes
