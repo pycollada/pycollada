@@ -303,6 +303,12 @@ class Geometry(DaeObject):
             input_vnode.set('source', '#' + new_source)
             vnode.set('id', new_source + '-vertices')
 
+        # Triangle strips, fans and triangulated polylists are written as <triangles>.
+        # Their new nodes refer to the source, so this has to happen first.
+        for prim in self.primitives:
+            if isinstance(prim, triangleset.TriangleSet) and prim.xmlnode.tag != tag('triangles'):
+                prim._recreateXmlNode()
+
         # any source references in primitives that are pointing to the
         # same source that the vertices tag is pointing to to instead
         # point to the vertices id
@@ -320,8 +326,6 @@ class Geometry(DaeObject):
         extra_tag = tag('extra')
         extra_index = next((i for i, child in enumerate(meshnode) if child.tag == extra_tag), len(meshnode))
         for prim in self.primitives:
-            if isinstance(prim, triangleset.TriangleSet) and prim.xmlnode.tag != tag('triangles'):
-                prim._recreateXmlNode()
             if prim.xmlnode not in meshnode:
                 meshnode.insert(extra_index, prim.xmlnode)
                 extra_index += 1
