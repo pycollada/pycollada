@@ -2,7 +2,7 @@ import numpy
 import unittest
 
 import collada
-from collada.common import DaeMalformedError
+from collada.common import DaeMalformedError, tag
 from collada.primitive import Primitive
 from collada.xmlutil import etree
 
@@ -267,6 +267,29 @@ class TestGeometry(unittest.TestCase):
 
         self.assertEqual(len(loaded_geometry.primitives), 1)
         self.assertEqual(len(loaded_geometry.primitives[0]), 6)
+
+    def test_geometry_saving_as_triangles(self):
+        """A primitive that is saved as <triangles> refers to the <vertices> tag."""
+        vertices = collada.source.FloatSource(
+            "positions", numpy.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0]], dtype=numpy.float32), ('X', 'Y', 'Z'))
+        for kind, vcount, expected in (('polylist', '<vcount>4</vcount>', '0 1 2 0 2 3'),
+                                       ('tristrips', '', '0 1 2 2 1 3'),
+                                       ('trifans', '', '0 1 2 0 2 3')):
+            geometry = collada.geometry.Geometry(self.dummy, "geometry", "geometry", [vertices])
+            node = fromstring('<%s xmlns="http://www.collada.org/2005/11/COLLADASchema" count="1">'
+                              '<input semantic="VERTEX" source="#positions" offset="0"/>'
+                              '%s<p>0 1 2 3</p></%s>' % (kind, vcount, kind))
+            if kind == 'polylist':
+                primitive = collada.polylist.Polylist.load(self.dummy, geometry.sourceById, node).triangleset()
+            else:
+                primitive = collada.triangleset.TriangleSet.load(self.dummy, geometry.sourceById, node)
+            geometry.primitives.append(primitive)
+            geometry.save()
+
+            mesh = geometry.xmlnode.find(tag('mesh'))
+            triangles = mesh.find(tag('triangles'))
+            self.assertEqual(triangles.find(tag('p')).text, expected, kind)
+            self.assertEqual(triangles.find(tag('input')).get('source'), '#' + mesh.find(tag('vertices')).get('id'), kind)
 
     def test_geometry_polygons_adding(self):
         vert_floats = [-50, 50, 50, 50, 50, 50, -50, -50, 50, 50, -50, 50, -50, 50, -50, 50, 50, -50, -50, -50, -50, 50, -50, -50]
