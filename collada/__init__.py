@@ -531,19 +531,38 @@ class Collada(object):
                 if n not in xmlnodes:
                     node.remove(n)
 
-        scenenode = self.xmlnode.find(self.tag('scene'))
-        scenenode.clear()
-        if self.scene is not None:
-            sceneid = self.scene.id
-            if sceneid not in self.scenes:
-                raise DaeBrokenRefError('Default scene %s not found' % sceneid)
-            scenenode.append(E.instance_visual_scene(url="#%s" % sceneid))
+        self._saveDefaultScene()
 
         if self.validator is not None:
             if not self.validator.validate(self.xmlnode):
                 raise DaeSaveValidationError(
                     "Validation error when saving: {}".format(
                         self.validator.COLLADA_SCHEMA_1_4_1_INSTANCE.error_log.last_error.message))
+
+    def _saveDefaultScene(self):
+        """Saves the reference to the default scene, and keeps the rest of the <scene> tag."""
+        root = self.xmlnode.getroot()
+        scenenode = root.find(self.tag('scene'))
+        instance = None if scenenode is None else scenenode.find(self.tag('instance_visual_scene'))
+
+        if self.scene is None:
+            if instance is not None:
+                scenenode.remove(instance)
+            return
+
+        sceneid = self.scene.id
+        if sceneid not in self.scenes:
+            raise DaeBrokenRefError('Default scene %s not found' % sceneid)
+
+        # the schema requires this order: libraries, <scene>, <extra>
+        if scenenode is None:
+            scenenode = E.scene()
+            root.insert(len(root) - len(root.findall(self.tag('extra'))), scenenode)
+        # and in <scene>: physics scenes, the visual scene, <extra>
+        if instance is None:
+            instance = E.instance_visual_scene()
+            scenenode.insert(len(scenenode.findall(self.tag('instance_physics_scene'))), instance)
+        instance.set('url', "#%s" % sceneid)
 
     def write(self, fp):
         """Writes out the collada document to a file. Note that this also
